@@ -368,34 +368,33 @@ class PrinterDriver(Commander):
         '''
         if self.fake:
             return []
-        if everything:
-            devices = self.loop(BleakScanner.discover(self.scan_time))
-            return devices
-        if identifier:
-            if identifier.find(',') != -1:
-                name, address = identifier.split(',')
-                if name not in Models:
-                    error('model-0-is-not-supported-yet', name, exception=PrinterError)
-                # TODO: is this logic correct?
-                if address[2::3] != ':::::' and len(address.replace('-', '')) != 32:
-                    error('invalid-address-0', address, exception=PrinterError)
-                if use_result:
-                    self.connect(name, address)
-                return [BLEDevice(address, name)]
-            if (identifier not in Models and
-                identifier[2::3] != ':::::' and len(identifier.replace('-', '')) != 32):
-                error('model-0-is-not-supported-yet', identifier, exception=PrinterError)
-        # scanner = BleakScanner()
-        devices = [x for x in self.loop(
-            BleakScanner.discover(self.scan_time)
-        ) if x.name in Models]
+
+        # This part handles identifier with name and address, which is a special case
+        if identifier and ',' in identifier:
+            name, address = identifier.split(',')
+            if name not in Models and not everything:
+                error('model-0-is-not-supported-yet', name, exception=PrinterError)
+            # TODO: is this logic correct?
+            if address[2::3] != ':::::' and len(address.replace('-', '')) != 32:
+                error('invalid-address-0', address, exception=PrinterError)
+            if use_result:
+                self.connect(name, address)
+            return [BLEDevice(address, name)]
+
+        devices = self.loop(BleakScanner.discover(self.scan_time))
+
+        if not everything:
+            devices = [x for x in devices if x.name in Models]
+
         if identifier:
             if identifier in Models:
                 devices = [dev for dev in devices if dev.name == identifier]
-            else:
+            else: # assume it's an address or uuid
                 devices = [dev for dev in devices if dev.address.lower() == identifier.lower()]
+
         if use_result and len(devices) != 0:
             self.connect(devices[0].name, devices[0].address)
+
         return devices
 
     def print(self, file: io.BufferedIOBase, *, mode='default',

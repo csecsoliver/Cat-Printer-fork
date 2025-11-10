@@ -225,7 +225,7 @@ class PrinterServerHandler(BaseHTTPRequestHandler):
             devices_list = [{
                 'name': device.name,
                 'address': device.address
-            } for device in self.printer.scan(everything=data.get('everything'))]
+            } for device in self.printer.scan(everything=True)]
             self.api_success({
                 'devices': devices_list
             })
