@@ -777,13 +777,6 @@ class Main {
         Ev.put('#button-exit'     , 'contextmenu', (event) => (event.preventDefault(), this.exit(true)), this);
         Ev.put('#set-accessibility'   , 'click', () => Dialog.alert('#accessibility'));
         Ev.put('a[target="frame"]', 'click', () => Dialog.alert('#frame'));
-        Ev.put('#test-unknown-device' , 'click', () => {
-            this.testUnknownDevice = true;
-            Panel('panel-print');
-            Hider.show('print');
-            this.searchDevices();
-            Notice.wait(i18n('scanning-for-all-bluetooth-devices-nearby'));
-        });
 
         this.conf('#device-options', 'change', 'printer', 
             (value) =>
